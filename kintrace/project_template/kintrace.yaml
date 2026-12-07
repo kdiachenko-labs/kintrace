@@ -1,0 +1,29 @@
+# kintrace settings. Every key is optional.
+project: My family history
+root: null                    # id of the person the tree starts from (usually you), e.g. petrenko-olena-1990
+language: en                  # en, uk, ru, pl, de...: the dashboard language, and the language agents write stories and notes in
+
+# --- overnight runner ---
+workers: 3                    # research agents in parallel; 2-4 is the sweet spot on a Pro/Max plan
+model: null                   # e.g. sonnet for cheaper nights; null = Claude Code default
+permission_mode: acceptEdits  # agents can edit project files; tools are limited by allowed_tools below
+isolate_mcp: true             # workers ignore your personal MCP servers; list the ones they need in mcp_config
+mcp_config: null              # e.g. .mcp.json with an archive/FamilySearch connector
+allowed_tools: [Read, Write, Edit, Glob, Grep, WebSearch, WebFetch, "Bash(curl:*)", "Bash(python3:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(kintrace:*)"]
+
+# --- how much to spend (per run; the command line can override each one) ---
+stop_at_weekly_percent: null      # Pro/Max: never push your weekly plan limit past this %, e.g. 80 (keeps the rest for you)
+weekly_percent_per_run: null      # Pro/Max: use at most this many points of the weekly limit per run, e.g. 15
+pause_at_five_hour_percent: null  # Pro/Max: pause until the 5-hour window resets once it is this full, e.g. 90
+budget_usd: null                  # stop after this much by Claude Code's cost figure (real money only with an API key)
+run_token_budget: null            # stop after this many tokens
+window_token_budget: null         # pause once this many tokens are used in a rolling 5 h window
+max_budget_usd_per_lead: null     # hard cap per agent session (claude --max-budget-usd)
+rate_limit_backoff_minutes: [15, 30, 60]   # used when a usage-limit message has no reset time
+
+# --- when to finish ---
+finish_by: null                   # e.g. "07:00": everything, story and report included, done by then
+story_minutes: 12                 # time kept free at the end of `kintrace night` for the story and report
+
+# --- report ---
+public_hide_living: true      # `kintrace build --public` and GEDCOM hide people marked living: true

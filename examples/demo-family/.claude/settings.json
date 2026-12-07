@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Read", "Glob", "Grep", "WebSearch", "WebFetch",
+      "Edit(people/**)", "Edit(sources/**)", "Edit(research-log/**)", "Edit(leads.yaml)",
+      "Edit(history.md)", "Edit(timeline-context.yaml)", "Edit(needs-you.md)", "Edit(.kintrace/results/**)",
+      "Write(people/**)", "Write(sources/**)", "Write(research-log/**)", "Write(leads.yaml)",
+      "Write(history.md)", "Write(timeline-context.yaml)", "Write(needs-you.md)", "Write(.kintrace/results/**)",
+      "Bash(kintrace:*)", "Bash(curl:*)", "Bash(ls:*)", "Bash(mkdir:*)", "Bash(python3:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf:*)", "Bash(git push:*)", "Bash(sudo:*)",
+      "Read(**/.env)", "Read(~/.ssh/**)"
+    ]
+  }
+}

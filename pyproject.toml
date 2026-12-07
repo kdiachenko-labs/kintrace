@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kintrace"
+version = "0.1.0"
+description = "Overnight, multi-agent genealogy research with Claude Code: finds your ancestors, cites every source, builds the family tree."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["genealogy", "family-tree", "claude-code", "ai-agents", "gedcom", "family-history"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: End Users/Desktop",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Sociology :: Genealogy",
+]
+
+[project.urls]
+Homepage = "https://github.com/kdiachenko-labs/kintrace"
+Repository = "https://github.com/kdiachenko-labs/kintrace"
+Issues = "https://github.com/kdiachenko-labs/kintrace/issues"
+
+[project.optional-dependencies]
+yaml = ["pyyaml"]
+
+[project.scripts]
+kintrace = "kintrace.cli:main"
+
+[tool.setuptools]
+packages = ["kintrace"]
+
+[tool.setuptools.package-data]
+kintrace = ["templates/*.html", "templates/i18n/*.json", "project_template/**/*", "project_template/**/.*", "project_template/.claude/**/*"]

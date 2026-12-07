@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kintrace · progress</title>
+<style>
+:root{--bg:#f6f3ed;--paper:#fffdf9;--ink:#29251f;--muted:#857a6e;--line:#e6dfd3;--soft:#efe9df;--accent:#8a5a2b;
+  --ok:#2f7d4f;--ok-soft:#e1f0e6;--info:#3a6ea5;--info-soft:#e2ecf7;--warn:#b7801a;--warn-soft:#f8ecd2;--off:#8c8f98;--off-soft:#ececef;--bad:#b4442c;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (prefers-color-scheme: dark){:root{--bg:#1b1916;--paper:#24211d;--ink:#eee8de;--muted:#a59a8d;--line:#3a352e;--soft:#2d2924;--accent:#d49c62;
+  --ok-soft:#1f3328;--info-soft:#1f2a38;--warn-soft:#3a3020;--off-soft:#2e2e31}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 22px;background:var(--paper);border-bottom:1px solid var(--line)}
+h1{font:600 21px var(--serif);margin:0}h2{font:600 17px var(--serif);margin:0 0 10px}
+.pill{font-size:13px;font-weight:600;padding:3px 11px;border-radius:20px;display:inline-flex;align-items:center;gap:6px}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.running{background:var(--ok-soft);color:var(--ok)}.running i{animation:pulse 1.4s infinite}
+.paused,.waiting,.stopping{background:var(--warn-soft);color:var(--warn)}.finished{background:var(--info-soft);color:var(--info)}.idle{background:var(--off-soft);color:var(--off)}
+@keyframes pulse{50%{opacity:.25}}
+.sp{flex:1}.muted{color:var(--muted)}.small{font-size:13px}
+button,select,a.btn{font:inherit;font-size:14px;padding:7px 13px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-decoration:none}
+button:hover,a.btn:hover{border-color:var(--accent)}button.main{background:var(--accent);border-color:var(--accent);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:20px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:900px){.c4,.c6,.c8{grid-column:span 12}}
+.big{font:600 26px var(--serif)}.row{display:flex;justify-content:space-between;gap:10px;margin:6px 0}
+.bar{position:relative;height:10px;background:var(--soft);border-radius:5px;margin:6px 0 2px;overflow:visible}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.bar>b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--bad)}
+.agent{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.agent .act{font:12.5px ui-monospace,Menlo,monospace;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.counts{display:flex;flex-wrap:wrap;gap:8px}.counts span{background:var(--soft);border-radius:8px;padding:4px 10px;font-size:13.5px}
+.res{padding:8px 0;border-bottom:1px solid var(--line)}.res:last-child{border:0}
+.st{font-size:12px;padding:1px 8px;border-radius:9px;background:var(--soft)}.st-done{background:var(--ok-soft);color:var(--ok)}.st-needs_human{background:var(--warn-soft);color:var(--warn)}
+pre{margin:0;max-height:340px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:10px}
+.empty{color:var(--muted);font-style:italic}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">kintrace</h1><span id="state" class="pill idle"><i></i>…</span>
+  <span class="sp"></span>
+  <span class="small muted" id="upd"></span>
+  <select id="lang" aria-label="Language"></select>
+</header>
+<main>
+  <div class="card c12" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button id="bPause"></button><button id="bResume"></button><button id="bStop"></button>
+    <span class="sp"></span><button id="bBuild"></button><a class="btn" id="bDash" href="/dashboard" target="_blank"></a>
+  </div>
+  <div class="card c4"><h2 data-t>Time</h2><div id="time"></div></div>
+  <div class="card c4"><h2 data-t>This run</h2><div id="usage"></div></div>
+  <div class="card c4"><h2 data-t>Plan limits</h2><div id="limits"></div></div>
+  <div class="card c8"><h2 data-t>Agents working now</h2><div id="agents"></div></div>
+  <div class="card c4"><h2 data-t>Research queue</h2><div id="counts"></div><h2 style="margin-top:14px" data-t>Up next</h2><div id="next"></div></div>
+  <div class="card c6"><h2 data-t>Latest results</h2><div id="recent"></div></div>
+  <div class="card c6"><h2 data-t>Live log</h2><pre id="log"></pre></div>
+</main>
+<script>
+const I18N=/*__KINTRACE_I18N__*/{};
+const LANGS=["en",...Object.keys(I18N)];
+let LANG=null;
+const t=(s,v)=>{let r=(LANG!=="en"&&I18N[LANG]&&I18N[LANG][s])||s;if(v)r=r.replace(/\{(\w+)\}/g,(m,k)=>v[k]??m);return r;};
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hm=ts=>ts?new Date(ts*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}):"–";
+const dur=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} ${t("h")} ${m} ${t("min")}`:`${m} ${t("min")}`;};
+const bar=(pct,mark)=>`<div class="bar"><i style="width:${Math.min(100,Math.max(0,pct))}%"></i>${mark!=null?`<b style="left:${Math.min(100,mark)}%"></b>`:""}</div>`;
+function setLang(code){ try{ localStorage.setItem("kintrace-lang",code);}catch(e){} location.reload(); }
+function initLang(D){
+  let s=null; try{ s=localStorage.getItem("kintrace-lang"); }catch(e){}
+  LANG = s&&LANGS.includes(s) ? s : (LANGS.includes(D.language)?D.language:"en");
+  document.documentElement.lang=LANG;
+  document.querySelectorAll("[data-t]").forEach(el=>el.textContent=t(el.textContent.trim()));
+  $("#lang").innerHTML=LANGS.map(l=>`<option value="${l}"${l===LANG?" selected":""}>${l==="en"?"English":(I18N[l]._name||l)}</option>`).join("");
+  $("#lang").onchange=e=>setLang(e.target.value);
+  $("#bPause").textContent=t("Pause"); $("#bResume").textContent=t("Resume"); $("#bStop").textContent=t("Finish after current tasks");
+  $("#bBuild").textContent=t("Rebuild dashboard"); $("#bDash").textContent=t("Open dashboard ↗");
+}
+async function act(a, ask){ if(ask && !confirm(ask)) return; await fetch("/api/"+a,{method:"POST"}); refresh(); }
+$("#bPause").onclick=()=>act("pause"); $("#bResume").onclick=()=>act("resume");
+$("#bStop").onclick=()=>act("stop", t("Let the running agents finish their tasks and end the run? The story and dashboard are still built."));
+$("#bBuild").onclick=async e=>{ e.target.disabled=true; e.target.textContent=t("Building…"); await act("build"); e.target.disabled=false; e.target.textContent=t("Rebuild dashboard"); };
+function render(D){
+  const R=D.run||{}, now=D.now, B=R.budgets||D.budgets||{};
+  $("#title").textContent=D.project||"kintrace"; document.title="kintrace · "+(D.project||"");
+  const stl={running:t("Running"),paused:t("Paused"),waiting:t("Waiting for the usage limit to reset (until {t})",{t:hm(D.paused_until)}),
+             stopping:t("Finishing current tasks"),finished:t("Finished"),idle:t("Not running")}[D.state]||D.state;
+  $("#state").className="pill "+D.state; $("#state").innerHTML=`<i></i>${esc(stl)}`;
+  $("#upd").textContent=t("Updated {t} · refreshes every 5 s",{t:new Date(now*1000).toLocaleTimeString()});
+  const live=!["finished","idle"].includes(D.state);
+  $("#bPause").style.display=(D.pause_file||!live)?"none":""; $("#bStop").style.display=live?"":"none";
+  $("#bResume").style.display=(D.pause_file||D.paused_until>now)?"":"none";
+  // time
+  let h="";
+  if(R.started){ h+=`<div class="row"><span class="muted">${t("Started")}</span><b>${hm(R.started)}</b></div><div class="row"><span class="muted">${t("Running for")}</span><b>${dur((R.ended||now)-R.started)}</b></div>`;
+    if(R.last_start_at && !R.ended) h+=`<div class="row"><span class="muted">${t("New tasks until")}</span><b>${hm(R.last_start_at)}</b></div>`;
+    if(R.ended) h+=`<div class="row"><span class="muted">${t("Finished at")}</span><b>${hm(R.ended)}</b></div>`;
+    else if(R.finish_by){ const tot=R.finish_by-R.started, left=R.finish_by-now;
+      h+=`<div class="row"><span class="muted">${t("Everything done by")}</span><b>${hm(R.finish_by)}</b></div>${bar(100*(now-R.started)/tot)}<div class="small muted">${left>0?t("{d} left",{d:dur(left)}):t("finish time reached")}</div>`; }
+    else if(!R.last_start_at && !R.ended) h+=`<p class="small muted">${t("No finish time: it runs until the queue or a budget runs out.")}</p>`;
+  } else h=`<p class="empty">${t("No run has started yet. Start one with kintrace night.")}</p>`;
+  $("#time").innerHTML=h;
+  // usage
+  const tok=R.tokens??D.today.tokens??0, cost=R.cost??D.today.cost??0, leads=R.leads??D.today.leads??0;
+  h=`<div class="big">${(+tok).toLocaleString()}</div><div class="small muted">${t("tokens")} · ${t("tasks started")}: ${leads}</div>`;
+  if(B.run_token_budget) h+=bar(100*tok/B.run_token_budget)+`<div class="small muted">${t("of {n} tokens allowed",{n:(+B.run_token_budget).toLocaleString()})}</div>`;
+  const usd=B.budget_usd||B.night_budget_usd;
+  h+=`<div class="row" style="margin-top:10px"><span class="muted">${t("Cost (Claude Code's figure)")}</span><b>$${(+cost).toFixed(2)}${usd?` / $${usd}`:""}</b></div>`;
+  if(usd) h+=bar(100*cost/usd);
+  h+=`<p class="small muted" style="margin-bottom:0">${t("On a Pro or Max plan this is only an estimate at API prices; you are not charged. Your plan limits are on the right.")}</p>`;
+  $("#usage").innerHTML=h;
+  // limits
+  const L=D.limits||{}, wk=L.seven_day, fh=L.five_hour;
+  h="";
+  if(!wk && !fh) h=`<p class="empty">${t("Plan usage appears after the first agent finishes (Pro and Max plans only).")}</p>`;
+  if(fh) h+=`<div class="row"><span>${t("5-hour limit")}</span><b>${fh.used}%</b></div>${bar(fh.used,B.pause_at_five_hour_percent)}<div class="small muted">${t("resets at {t}",{t:hm(fh.resets_at)})}${B.pause_at_five_hour_percent?" · "+t("pause at {p}%",{p:B.pause_at_five_hour_percent}):""}</div>`;
+  if(wk){ const cap=B.weekly_percent_per_run&&R.weekly_start!=null?R.weekly_start+ +B.weekly_percent_per_run:null;
+    const stop=[B.stop_at_weekly_percent,cap].filter(x=>x!=null&&x!=="").map(Number); const mark=stop.length?Math.min(...stop):null;
+    h+=`<div class="row" style="margin-top:12px"><span>${t("Weekly limit")}</span><b>${wk.used}%</b></div>${bar(wk.used,mark)}<div class="small muted">${t("resets {d}",{d:wk.resets_at?new Date(wk.resets_at*1000).toLocaleString([], {weekday:"short",hour:"2-digit",minute:"2-digit"}):"–"})}${mark!=null?" · "+t("this run stops at {p}%",{p:mark}):""}${R.weekly_start!=null?" · "+t("this run used {p} points",{p:(wk.used-R.weekly_start).toFixed(1)}):""}</div>`; }
+  if(L.t) h+=`<div class="small muted" style="margin-top:8px">${t("as of {t}",{t:hm(L.t)})}</div>`;
+  $("#limits").innerHTML=h;
+  // agents
+  $("#agents").innerHTML=D.running.length?D.running.map(a=>`<div class="agent"><div class="row" style="margin:0"><b>${esc(a.name||a.person||"")}</b><span class="small muted">${esc(a.id)} · ${a.since?dur(now-a.since):""}</span></div>
+     <div class="small">${esc(a.goal||"")}</div>${a.activity?`<div class="act">▸ ${esc(a.activity)}</div>`:""}</div>`).join("")
+     :`<p class="empty">${t(D.state==="running"?"Between tasks…":"No agents are running.")}</p>`;
+  // counts and next
+  const C=D.counts||{}; const lbl={done:t("done"),open:t("open"),in_progress:t("in progress"),needs_human:t("needs human"),blocked:t("blocked"),dropped:t("dropped")};
+  $("#counts").innerHTML=`<div class="counts">${Object.entries(C).map(([k,v])=>`<span>${esc(lbl[k]||k)}: <b>${v}</b></span>`).join("")}</div>
+    <p class="small muted">${t("People in the tree")}: <b>${D.people}</b> · ${t("Sources")}: <b>${D.sources}</b>${D.todos?` · <a href="/dashboard#research" target="_blank">${t("Tasks for you")}: ${D.todos}</a>`:""}</p>`;
+  $("#next").innerHTML=D.next.length?D.next.map(l=>`<div class="small" style="margin-bottom:6px"><b>${esc(l.name||l.person||"")}</b> · ${esc(l.goal||"")}</div>`).join(""):`<p class="empty">${t("The research queue is empty.")}</p>`;
+  // recent
+  $("#recent").innerHTML=D.recent.length?D.recent.map(r=>`<div class="res"><div class="row" style="margin:0"><b>${esc(r.name||r.lead)}</b><span><span class="st st-${esc(r.status)}">${esc(lbl[r.status]||r.status)}</span> <span class="small muted">${hm(r.t)}</span></span></div>
+     <div class="small">${esc(r.summary||"")}</div></div>`).join(""):`<p class="empty">${t("No results yet.")}</p>`;
+  const pre=$("#log"), atEnd=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-20;
+  pre.textContent=D.log.slice(-80).join("\n")||t("The log is empty."); if(atEnd) pre.scrollTop=pre.scrollHeight;
+}
+let first=true;
+async function refresh(){ try{ const D=await (await fetch("/api/status",{cache:"no-store"})).json(); if(first){ initLang(D); first=false; } render(D); }
+  catch(e){ $("#state").className="pill idle"; $("#state").innerHTML="<i></i>"+t("Progress page server stopped"); } }
+refresh(); setInterval(refresh,5000);
+</script>
+</body>
+</html>

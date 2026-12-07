@@ -1,0 +1,67 @@
+# Research queue. Ranked by `kintrace next`; written by the runner and planner.
+# status: open | in_progress | done | blocked | needs_human | dropped
+
+- id: L001
+  person: koval-mykola-1931
+  kind: birth
+  goal: "Find Mykola's birth record in Lubny 1931"
+  status: done
+  p_success: 0.7
+  value: 4
+  cost: 2
+  attempts: 1
+  last_result: "Found act 57, gives parents' names and ages."
+
+- id: L002
+  person: koval-ivan-1902
+  kind: parents
+  goal: "Find Ivan's patronymic and origin"
+  status: done
+  p_success: 0.5
+  value: 5
+  cost: 3
+  attempts: 1
+  last_result: 1926 household list gives patronymic Stepanovych.
+
+- id: L003
+  person: koval-ivan-1902
+  kind: military
+  goal: "Find Ivan's WWII loss record (family says he did not return in 1943)"
+  status: done
+  p_success: 0.6
+  value: 2
+  cost: 1
+  attempts: 1
+  record_sets: [OBD Memorial, "Pamyat Naroda (CAPTCHA, needs a human)"]
+  updated: 2026-12-01 03:12
+  last_result: "OBD Memorial has a probable match, missing in action March 1944, which conflicts with the family's 1943. Both kept as options."
+
+- id: L004
+  person: shevchuk-oksana-1905
+  kind: marriage
+  goal: "Find the Koval–Shevchuk marriage record, Lubny 1928–30"
+  status: open
+  p_success: 0.45
+  value: 4
+  cost: 3
+  attempts: 0
+  record_sets: [Lubny civil marriages 1928-1930]
+  notes: Would confirm her maiden name and give her parents.
+
+- id: L005
+  person: koval-stepan-1875
+  kind: birth
+  goal: Find Stepan Koval in the 1900s Lubny parish confession lists
+  status: open
+  p_success: 0.25
+  value: 5
+  cost: 5
+  attempts: 0
+  after: [L004]
+
+- id: L006
+  person: lysenko-halyna-1934
+  kind: birth
+  goal: "Find Halyna's birthplace (family says near Sumy)"
+  status: open
+  attempts: 0

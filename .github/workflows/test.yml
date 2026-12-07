@@ -1,0 +1,28 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify package install and CLI smoke test
+        run: |
+          python -m pip install --no-deps .
+          kintrace --version
+          kintrace init /tmp/kin-ci --name "CI Test Family"
+          cd /tmp/kin-ci
+          kintrace next
+          kintrace gaps
+          kintrace gedcom
+          kintrace build
+          kintrace build --public
+          kintrace status
+          kintrace run --dry-run
