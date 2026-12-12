@@ -166,9 +166,10 @@ def generation_map(people: dict[str, dict], root_id: str | None) -> dict[str, in
     return gen
 
 
-LANGUAGE_NAMES = {"en": "English", "uk": "Ukrainian", "ru": "Russian", "pl": "Polish", "de": "German", "fr": "French",
-                  "es": "Spanish", "it": "Italian", "pt": "Portuguese", "he": "Hebrew", "lt": "Lithuanian", "lv": "Latvian",
-                  "be": "Belarusian", "ro": "Romanian", "cs": "Czech", "sk": "Slovak", "hu": "Hungarian", "yi": "Yiddish"}
+LANGUAGE_NAMES = {"en": "English", "uk": "Ukrainian", "ru": "Russian", "pl": "Polish", "fi": "Finnish", "de": "German",
+                  "fr": "French", "es": "Spanish", "it": "Italian", "pt": "Portuguese", "he": "Hebrew", "lt": "Lithuanian",
+                  "lv": "Latvian", "be": "Belarusian", "ro": "Romanian", "cs": "Czech", "sk": "Slovak", "hu": "Hungarian",
+                  "yi": "Yiddish"}
 
 
 def language_rule(cfg: dict) -> str:

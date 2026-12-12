@@ -30,7 +30,7 @@ for that kind of work:
 | **A family dashboard** | One offline HTML file you can open in the morning or send to relatives. It has an overview of what's new, a zoomable family tree, a page per person, all documents, a timeline and the family story. It works on phones. |
 | **Evidence you can check** | Every fact shows its source, the archive reference and *where exactly* in the document to look. Click it to open the scan with zoom, the transcription and a ready-made citation. |
 | **Honest about uncertainty** | Every fact is graded Documented, Probable, Family memory or Possible. When records disagree, the dashboard shows **all the options** side by side, marked "not certain", with the reasons. Uncertain parent links are drawn dashed. |
-| **In your family's language** | Set `language: uk` (or `ru`, `pl`, `de`…) and the agents write stories, notes and the family history in that language, while names and quotes stay as in the records. The dashboard has a language menu: English, Українська, Русский and Polski are built in. |
+| **In your family's language** | Set `language: uk` (or `ru`, `pl`, `fi`, `de`…) and the agents write stories, notes and the family history in that language, while names and quotes stay as in the records. The dashboard has a language menu: English, Українська, Русский, Polski and Suomi are built in. |
 | **Honest and safe** | Agents never bypass CAPTCHAs, logins or paywalls. They queue those in `needs-you.md` for you. Living people are hidden from public exports. |
 | **Works with everything** | GEDCOM 5.5.1 export for Gramps, webtrees, Topola, MyHeritage and Ancestry. Zero Python dependencies. |
 
@@ -88,7 +88,7 @@ kintrace is built for families whose records, and often whose readers, are not i
 
 | What | Language |
 |---|---|
-| Dashboard menus, labels, grades, fact names | Chosen in the dashboard's language menu; the default is `language:` in `kintrace.yaml`. Built in: English, Українська, Русский, Polski |
+| Dashboard menus, labels, grades, fact names | Chosen in the dashboard's language menu; the default is `language:` in `kintrace.yaml`. Built in: English, Українська, Русский, Polski, Suomi |
 | Stories, findings, translations, the family history, tasks for you | Written by the agents in `language:` |
 | Names, places, transcriptions, quotations | Kept exactly as in the record (Cyrillic, Polish, Latin, Hebrew…) |
 | Files on disk (frontmatter keys, Fact names, `##` headings) | Always English, so every dashboard and tool can read them |
